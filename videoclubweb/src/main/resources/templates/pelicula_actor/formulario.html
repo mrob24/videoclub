@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Relacionar Película-Actor</title></head>
+<body>
+<div layout:fragment="content">
+    <h1>NUEVA RELACIÓN PELÍCULA - ACTOR</h1>
+    <a th:href="@{/pelicula-actor}">⬅️ Volver</a>
+    <form th:action="@{/pelicula-actor/guardar}" method="post">
+        <div>
+            <label>Película:</label>
+            <select name="codigoPelicula">
+                <option th:each="p : ${peliculas}" th:value="${p.codigoPelicula}" th:text="${p.codigoPelicula + ' - ' + p.titulo}"></option>
+            </select>
+        </div>
+        <div>
+            <label>Actor:</label>
+            <select name="codigoActor">
+                <option th:each="a : ${actores}" th:value="${a.codigoActor}" th:text="${a.codigoActor + ' - ' + a.nombre + ' ' + a.apellido}"></option>
+            </select>
+        </div>
+        <button type="submit">💾 GUARDAR</button>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Formulario Actor</title></head>
+<body>
+<div layout:fragment="content">
+    <h1>FORMULARIO ACTOR</h1>
+    <a th:href="@{/actores}">⬅️ Volver</a>
+    <form th:action="@{/actores/guardar}" th:object="${actor}" method="post">
+        <div><label>Código:</label><input type="number" th:field="*{codigoActor}" /></div>
+        <div><label>Nombre:</label><input type="text" th:field="*{nombre}" /></div>
+        <div><label>Apellido:</label><input type="text" th:field="*{apellido}" /></div>
+        <div><label>Otros Datos:</label><input type="text" th:field="*{otrosDatos}" /></div>
+        <button type="submit">💾 GUARDAR</button>
+    </form>
+</div>
+</body>
+</html>

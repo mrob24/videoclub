@@ -1,0 +1,146 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #0d0d1a;
+    color: #00ffcc;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 12px;
+    padding: 20px;
+    background-image: 
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 2px,
+            rgba(0, 255, 204, 0.03) 2px,
+            rgba(0, 255, 204, 0.03) 4px
+        );
+}
+
+h1 {
+    color: #ff00ff;
+    text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
+    margin-bottom: 20px;
+    font-size: 20px;
+    text-transform: uppercase;
+    border-bottom: 2px solid #ff00ff;
+    padding-bottom: 10px;
+}
+
+a {
+    color: #00ffcc;
+    text-decoration: none;
+    border: 1px solid #00ffcc;
+    padding: 6px 12px;
+    margin-right: 8px;
+    display: inline-block;
+    margin-bottom: 16px;
+    text-shadow: 0 0 5px #00ffcc;
+    box-shadow: 0 0 5px #00ffcc;
+    transition: all 0.2s;
+}
+
+a:hover {
+    background-color: #00ffcc;
+    color: #0d0d1a;
+    box-shadow: 0 0 15px #00ffcc;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+}
+
+thead {
+    background-color: #1a0033;
+}
+
+th {
+    color: #ff00ff;
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #ff00ff;
+    text-shadow: 0 0 5px #ff00ff;
+}
+
+td {
+    padding: 10px 12px;
+    border: 1px solid #00ffcc33;
+    color: #00ffcc;
+}
+
+tr:nth-child(even) {
+    background-color: #0a001a;
+}
+
+tr:hover {
+    background-color: #1a003366;
+}
+
+form {
+    margin-top: 16px;
+    max-width: 500px;
+}
+
+form div {
+    margin-bottom: 16px;
+}
+
+label {
+    display: block;
+    color: #ff00ff;
+    margin-bottom: 6px;
+    text-shadow: 0 0 5px #ff00ff;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    background-color: #0d0d1a;
+    border: 1px solid #00ffcc;
+    color: #00ffcc;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 11px;
+    box-shadow: 0 0 5px #00ffcc33;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #ff00ff;
+    box-shadow: 0 0 10px #ff00ff;
+}
+
+button {
+    background-color: transparent;
+    border: 2px solid #ff00ff;
+    color: #ff00ff;
+    padding: 10px 20px;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 11px;
+    cursor: pointer;
+    text-shadow: 0 0 5px #ff00ff;
+    box-shadow: 0 0 10px #ff00ff;
+    transition: all 0.2s;
+    margin-top: 8px;
+}
+
+button:hover {
+    background-color: #ff00ff;
+    color: #0d0d1a;
+    box-shadow: 0 0 20px #ff00ff;
+}
+
+ul {
+    list-style: none;
+    margin-top: 16px;
+}
+
+ul li {
+    margin-bottom: 12px;
+}

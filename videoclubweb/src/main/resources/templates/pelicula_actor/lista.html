@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Película-Actor</title></head>
+<body>
+<div layout:fragment="content">
+    <h1>PELÍCULA - ACTOR</h1>
+    <a th:href="@{/}">🏠 Inicio</a>
+    <a th:href="@{/pelicula-actor/nuevo}">➕ Nueva Relación</a>
+    <table>
+        <thead>
+            <tr><th>Código Película</th><th>Título</th><th>Código Actor</th><th>Actor</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="r : ${relaciones}">
+                <td th:text="${r.id.codigoPelicula}"></td>
+                <td th:text="${r.pelicula.titulo}"></td>
+                <td th:text="${r.id.codigoActor}"></td>
+                <td th:text="${r.actor.nombre + ' ' + r.actor.apellido}"></td>
+                <td>
+                    <a th:href="@{/pelicula-actor/eliminar(codigoPelicula=${r.id.codigoPelicula}, codigoActor=${r.id.codigoActor})}">🗑️ Eliminar</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

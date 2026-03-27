@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Cinta-Película</title></head>
+<body>
+<div layout:fragment="content">
+    <h1>CINTA - PELÍCULA</h1>
+    <a th:href="@{/}">🏠 Inicio</a>
+    <a th:href="@{/cinta-pelicula/nuevo}">➕ Nueva Relación</a>
+    <table>
+        <thead>
+            <tr><th>Código Cinta</th><th>Código Película</th><th>Título</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="r : ${relaciones}">
+                <td th:text="${r.id.codigoCinta}"></td>
+                <td th:text="${r.id.codigoPelicula}"></td>
+                <td th:text="${r.pelicula.titulo}"></td>
+                <td>
+                    <a th:href="@{/cinta-pelicula/eliminar(codigoCinta=${r.id.codigoCinta}, codigoPelicula=${r.id.codigoPelicula})}">🗑️ Eliminar</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

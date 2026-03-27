@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>VIDEOCLUB</title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+        }
+        .scanline {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg, transparent, transparent 2px,
+                rgba(0,0,0,0.12) 2px, rgba(0,0,0,0.12) 4px
+            );
+            pointer-events: none;
+            z-index: 0;
+        }
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 40px;
+        }
+        .title-box {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .title-box h1 {
+            font-size: 32px;
+            color: #ff00ff;
+            text-shadow: 0 0 20px #ff00ff, 0 0 40px #ff00ff, 0 0 80px #ff00ff;
+            animation: flicker 4s infinite;
+            border: none;
+        }
+        .title-box p {
+            color: #00ffcc;
+            text-shadow: 0 0 10px #00ffcc;
+            margin-top: 12px;
+            font-size: 9px;
+            animation: blink 1.5s step-end infinite;
+        }
+        @keyframes flicker {
+            0%, 94%, 100% { opacity: 1; }
+            95% { opacity: 0.3; }
+            96% { opacity: 1; }
+            97% { opacity: 0.1; }
+            98% { opacity: 1; }
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .menu-card {
+            border: 2px solid #00ffcc;
+            padding: 24px;
+            text-align: center;
+            background: rgba(0, 0, 20, 0.75);
+            box-shadow: 0 0 15px #00ffcc44, inset 0 0 15px #00ffcc11;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s;
+            text-decoration: none;
+            display: block;
+            color: #00ffcc;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+        }
+        .menu-card:hover {
+            border-color: #ff00ff;
+            color: #ff00ff;
+            box-shadow: 0 0 30px #ff00ff88, inset 0 0 20px #ff00ff22;
+            transform: translateY(-6px) scale(1.03);
+            background: rgba(30, 0, 40, 0.85);
+        }
+        .menu-card .icon {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="scanline"></div>
+
+<div class="content">
+    <div class="title-box">
+        <h1>VIDEOCLUB</h1>
+        <p>&gt;&gt; INSERT COIN TO CONTINUE &lt;&lt;</p>
+    </div>
+    <div class="menu-grid">
+        <a th:href="@{/cintas}" class="menu-card">
+            <span class="icon">📼</span>CINTAS
+        </a>
+        <a th:href="@{/peliculas}" class="menu-card">
+            <span class="icon">🎬</span>PELÍCULAS
+        </a>
+        <a th:href="@{/actores}" class="menu-card">
+            <span class="icon">🎭</span>ACTORES
+        </a>
+        <a th:href="@{/cinta-pelicula}" class="menu-card">
+            <span class="icon">🔗</span>CINTA - PELÍCULA
+        </a>
+        <a th:href="@{/pelicula-actor}" class="menu-card">
+            <span class="icon">🎯</span>PELÍCULA - ACTOR
+        </a>
+    </div>
+</div>
+
+<script>
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: false, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x05020f, 1);
+camera.position.set(0, 4, 13);
+camera.lookAt(0, 0, 0);
+
+// ── 1. GRID DEL PISO (OutRun style) ──
+const gridMat = new THREE.LineBasicMaterial({ color: 0xff00ff, transparent: true, opacity: 0.5 });
+const gridGroup = new THREE.Group();
+const gridSize = 80, gridDivs = 20, gridStep = gridSize / gridDivs;
+for (let i = 0; i <= gridDivs; i++) {
+    const x = -gridSize/2 + i * gridStep;
+    const vGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, -gridSize), new THREE.Vector3(x, 0, 0)]);
+    gridGroup.add(new THREE.Line(vGeo, gridMat));
+}
+for (let i = 0; i <= gridDivs; i++) {
+    const z = -gridSize + i * gridStep;
+    const hGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-gridSize/2, 0, z), new THREE.Vector3(gridSize/2, 0, z)]);
+    gridGroup.add(new THREE.Line(hGeo, gridMat));
+}
+gridGroup.position.y = -8;
+scene.add(gridGroup);
+
+// Horizon line
+const horizonMat = new THREE.LineBasicMaterial({ color: 0xff00ff, transparent: true, opacity: 0.8 });
+const horizonGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-100, 0, -gridSize), new THREE.Vector3(100, 0, -gridSize)]);
+const horizon = new THREE.Line(horizonGeo, horizonMat);
+horizon.position.y = -8;
+scene.add(horizon);
+
+// ── 2. VHS/CASSETTES FLOTANDO ──
+const vhsGroup = new THREE.Group();
+const vhsColors = [0xff00ff, 0x00ffcc, 0xffff00, 0xff6600, 0x00aaff];
+for (let i = 0; i < 12; i++) {
+    const geo = new THREE.BoxGeometry(2.5, 1.5, 0.6);
+    const mat = new THREE.MeshBasicMaterial({ color: vhsColors[i % vhsColors.length], wireframe: true });
+    const vhs = new THREE.Mesh(geo, mat);
+    vhs.position.set(
+        (Math.random() - 0.5) * 50,
+        (Math.random() - 0.5) * 20,
+        (Math.random() - 0.5) * 30 - 10
+    );
+    vhs.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+    vhs.userData = {
+        rotSpeed: new THREE.Vector3((Math.random()-0.5)*0.02, (Math.random()-0.5)*0.02, (Math.random()-0.5)*0.01),
+        floatSpeed: Math.random() * 0.02 + 0.005,
+        floatAmp: Math.random() * 1.5 + 0.5,
+        floatOffset: Math.random() * Math.PI * 2
+    };
+    vhsGroup.add(vhs);
+}
+scene.add(vhsGroup);
+
+// ── 3. TUNEL DE LUCES NEÓN ──
+const tunnelGroup = new THREE.Group();
+const tunnelColors = [0xff00ff, 0x00ffcc, 0xff00ff, 0x00ffcc];
+for (let ring = 0; ring < 20; ring++) {
+    const ringGeo = new THREE.RingGeometry(6 + ring * 0.3, 6.3 + ring * 0.3, 8);
+    const ringMat = new THREE.MeshBasicMaterial({
+        color: tunnelColors[ring % tunnelColors.length],
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.15
+    });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.position.z = -ring * 4;
+    tunnelGroup.add(ringMesh);
+}
+scene.add(tunnelGroup);
+
+// ── 4. GALAXIA DE ESTRELLAS ──
+const starGeo = new THREE.BufferGeometry();
+const starCount = 2000;
+const positions = new Float32Array(starCount * 3);
+const colors = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
+    positions[i*3]   = (Math.random() - 0.5) * 400;
+    positions[i*3+1] = (Math.random() - 0.5) * 400;
+    positions[i*3+2] = (Math.random() - 0.5) * 400;
+    const c = Math.random() > 0.5 ? [0, 1, 0.8] : [1, 0, 1];
+    colors[i*3] = c[0]; colors[i*3+1] = c[1]; colors[i*3+2] = c[2];
+}
+starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+starGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+const starMat = new THREE.PointsMaterial({ size: 0.6, vertexColors: true, transparent: true, opacity: 0.9 });
+const galaxy = new THREE.Points(starGeo, starMat);
+scene.add(galaxy);
+
+// ── ANIMATE ──
+let t = 0;
+function animate() {
+    requestAnimationFrame(animate);
+    t += 0.016;
+
+    // Grid avanzando
+    gridGroup.position.z = (t * 3) % gridStep;
+
+    // VHS flotando y rotando
+    vhsGroup.children.forEach(vhs => {
+        vhs.rotation.x += vhs.userData.rotSpeed.x;
+        vhs.rotation.y += vhs.userData.rotSpeed.y;
+        vhs.rotation.z += vhs.userData.rotSpeed.z;
+        vhs.position.y += Math.sin(t * vhs.userData.floatSpeed * 60 + vhs.userData.floatOffset) * 0.01;
+    });
+
+    // Tunel girando
+    tunnelGroup.rotation.z += 0.003;
+    tunnelGroup.children.forEach((ring, i) => {
+        ring.material.opacity = 0.1 + Math.sin(t * 2 + i * 0.5) * 0.08;
+    });
+
+    // Galaxia girando
+    galaxy.rotation.y += 0.0004;
+    galaxy.rotation.x += 0.0001;
+
+    renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
